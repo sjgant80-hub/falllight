@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>falllight · LIGHT — the connection protocol for the estate mesh</title>
+<style>
+  :root{--bg:#0b0d12;--panel:#141821;--ink:#e9edf3;--dim:#8a93a3;--line:#212834;--acc:#e6c14a;--beam:#7dd3fc;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  @media (prefers-color-scheme:light){:root{--bg:#f6f7f9;--panel:#fff;--ink:#161b22;--dim:#5b6472;--line:#e3e7ee;--acc:#9a7b1e;--beam:#0369a1}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:820px;margin:0 auto;padding:56px 22px 80px}
+  h1{font-family:var(--mono);font-size:2.5rem;margin:0 0 4px;letter-spacing:-.01em}
+  h1 .dot{color:var(--acc)}
+  .tag{color:var(--dim);font-size:1.1rem;margin:0 0 26px}
+  .live{display:inline-block;margin-bottom:34px;font-family:var(--mono);font-size:.82rem;color:var(--beam);border:1px solid var(--line);border-radius:7px;padding:5px 11px;text-decoration:none}
+  .live:hover{border-color:var(--beam)}
+  h2{font-family:var(--mono);font-size:.74rem;text-transform:uppercase;letter-spacing:.16em;color:var(--dim);margin:40px 0 14px;font-weight:600}
+  .lead{font-size:1.12rem}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  th,td{text-align:left;padding:11px 15px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;font-family:var(--mono)}
+  tr:last-child td{border-bottom:0}
+  td.l{font-family:var(--mono);color:var(--acc);font-weight:600;white-space:nowrap}
+  td.t{font-family:var(--mono);color:var(--dim);font-size:.85rem}
+  td.e{font-family:var(--mono);color:var(--beam);font-size:.85rem}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.7}
+  .c-dim{color:var(--dim)} .c-good{color:var(--beam)}
+  code{font-family:var(--mono);font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+  pre code{background:none;border:0;padding:0}
+  .note{border-left:3px solid var(--acc);padding:6px 0 6px 16px;color:var(--dim);margin:16px 0}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);color:var(--dim);font-size:.85rem;font-family:var(--mono);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--beam)} footer .g{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>falllight<span class="dot">.</span></h1>
+  <p class="tag">LIGHT — the connection protocol that ties the estate into one mesh.</p>
+  <a class="live" href="https://github.com/sjgant80-hub/falllight">github.com/sjgant80-hub/falllight →</a>
+
+  <p class="lead">Every operation is a photonic event. Read as an architecture, LIGHT is a <strong>vocabulary
+  for how nodes connect</strong> — and almost every primitive already has a built estate counterpart. It
+  doesn't add tools; it's the connective grammar for the words already written.</p>
+
+  <h2>LIGHT is the name for what the estate already is</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>LIGHT</th><th>traditional</th><th>…already your</th></tr></thead>
+    <tbody>
+      <tr><td class="l">filter</td><td class="t">if / else</td><td class="e">witness — the bandpass is the gate</td></tr>
+      <tr><td class="l">spectrum</td><td class="t">dict</td><td class="e">foldsig — the signature is the spectrum</td></tr>
+      <tr><td class="l">hologram</td><td class="t">object</td><td class="e">fallkard — a build in one artifact</td></tr>
+      <tr><td class="l">crystal</td><td class="t">graph</td><td class="e">konomesh — the mesh topology</td></tr>
+      <tr><td class="l">entangle</td><td class="t">binding</td><td class="e">hash-binding — content-addressed</td></tr>
+      <tr><td class="l">absorb</td><td class="t">delete</td><td class="e">konomify "back to the pan"</td></tr>
+      <tr><td class="l">reflect</td><td class="t">return</td><td class="e">foldsig round-trip (run(S)==S)</td></tr>
+      <tr><td class="l">lens</td><td class="t">function</td><td class="e">a node's pure transform</td></tr>
+      <tr><td class="l">interfere</td><td class="t">+ / −</td><td class="e">non-masking compose</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>The contract</h2>
+<pre><code><span class="c-dim">import</span> { node, refract, connect, entangle } <span class="c-dim">from</span> 'falllight';
+
+<span class="c-dim">// a LIGHT node speaks three things: lens (transform) · filter (gate) · spectrum (signature)</span>
+node('double', x =&gt; x * 2, v =&gt; typeof v === 'number')
+refract(n, 5)          <span class="c-good">// { passed:true, value:10 }</span>  <span class="c-dim">— a filtered value is absorbed</span>
+
+connect(a, b, c)       <span class="c-dim">// a path — itself a LIGHT node, so paths compose into the mesh</span>
+                       <span class="c-dim">// NON-MASKING: one runaway node absorbs the whole beam</span>
+entangle(a, b)         <span class="c-dim">// { bound:2, hash } — content-addressed, non-separable by design</span></code></pre>
+
+  <div class="note"><strong>filter</strong> is where a node plugs in <code>witness</code>/<code>foldsig</code>
+  validity. <strong>Composition is non-masking</strong> — a runaway node can never be carried by a downstream
+  stable one — the same law <code>witness</code>, <code>konomify</code> and <code>foldsig</code> enforce, now
+  the rule of the mesh. LIGHT is the wiring; witness/konomify remain the gate.</div>
+
+  <footer><span>from Thomas's LIGHT · zero deps · MIT</span><span class="g">◊ · κ = 1 ⇄ φ⁴</span></footer>
+</div>
+</body>
+</html>
