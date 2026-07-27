@@ -39,6 +39,10 @@ refract(n, 5)           // → { passed:true, value:10 }   (a filtered value is 
 const path = connect(a, b, c);   // itself a LIGHT node → paths compose into the mesh
 refract(path, input)             // beam propagates, or is absorbed at the first runaway
 
+// fan out — check one thing from many angles AT ONCE; NON-MASKING: certifies only if EVERY facet agrees
+const lens = crystal(a, b, c);   // parallel; also a LIGHT node → crystals + beams = arbitrary lattices
+refract(lens, input)             // → all facet outputs recombined, or absorbed if any one is dark
+
 entangle(a, b)          // → { bound:2, hash } — content-addressed, non-separable by design
 ```
 
@@ -47,8 +51,15 @@ entangle(a, b)          // → { bound:2, hash } — content-addressed, non-sepa
   `witness` / `foldsig` validation.
 - **`spectrum`** — the node's signature (a foldsig), content-addressed.
 
+Two ways to combine nodes, both non-masking and both themselves LIGHT nodes, so they nest into any topology:
+
+- **`connect(...)`** — a **beam** (series): thread a photon through nodes in order.
+- **`crystal(...)`** — a **lattice** (parallel): fan the same photon to every facet at once and recombine.
+
 **Composition is non-masking** (destructive interference): a runaway node can never be carried by a
-downstream stable one — the same law `witness`/`konomify`/`foldsig` enforce, now the rule of the mesh.
+downstream stable one — the same law `witness`/`konomify`/`foldsig` enforce, now the rule of the mesh. In a
+crystal this means a build that passes the *majority* of its lenses is still absorbed if any one is dark: a
+majority is not a pass.
 
 **Async-aware.** A lens or filter may return a promise — real mesh operations sign, encrypt, spawn, fetch.
 `refract` awaits either way and absorbs a rejection instead of throwing, so async and sync nodes compose in
@@ -65,8 +76,13 @@ Real paths across live estate tools (require the sibling repos):
   flows all the way through and comes out **validated, named, provenance-signed (Ed25519) and encrypted
   (AES-GCM)** — one certificate, which then decrypts back to prove the round-trip. The runaway is absorbed
   at the gate — never signed, never encrypted. Five estate repos, one beam, real crypto.
+- **`crystal-beam.mjs`** — the beam **branches** into a lattice: one build checked from three independent
+  angles at once — `crystal(shape ∥ roundtrip ∥ stability) → certify`. It certifies only when all three
+  agree. The keystone: a runaway build that is well-formed *and* round-trips (2 of 3 lenses pass) is still
+  absorbed — one dark lens cancels the whole lattice. The mesh routes, and stays non-masking while it does.
 
 ## Verify
-`npm test` — 6 tests, incl. the keystone: a runaway node mid-path absorbs the whole beam.
+`npm test` — 12 tests, incl. two keystones: a runaway node mid-*path* absorbs the whole beam (`connect`),
+and a dark facet in a *lattice* cancels it even when the majority pass (`crystal`).
 
 Zero dependencies. Deterministic. Never throws. MIT.

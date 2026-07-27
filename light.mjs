@@ -79,6 +79,26 @@ export function connect(...nodes) {
   };
 }
 
+// ── crystal — fan out, recombine (a lattice, not a line) ──────────────────────
+// Fan the same photon to every node IN PARALLEL and recombine their outputs (constructive interference).
+// NON-MASKING (destructive interference): the crystal passes only if EVERY facet passes — one absorbed
+// facet cancels the whole beam, however clean the others. This is multi-lens verification: check a thing
+// from several angles at once, and it survives only if all of them pass. A crystal is itself a LIGHT node,
+// so crystals and beams compose into arbitrary lattices. Async: the facets run concurrently.
+export function crystal(...nodes) {
+  const facets = nodes.filter(Boolean);
+  return {
+    async lens(input) {
+      const results = await Promise.all(facets.map((n) => refract(n, input)));
+      if (results.some((r) => !r.passed)) return ABSORBED;   // one dark facet cancels the lattice
+      return results.map((r) => r.value);                    // recombined: the facet outputs, in order
+    },
+    filter(out) { return out !== ABSORBED; },
+    spectrum() { return entangle(...facets); },
+    facets,
+  };
+}
+
 // ── entangle ────────────────────────────────────────────────────────────────
 // Bind nodes' spectra into one non-separable signature: the 128-bit hash of the ordered spectra. You
 // cannot recover a part from the whole — non-separable by design (the estate's sign-what-you-attribute,
@@ -108,4 +128,4 @@ export function node(name, lens, filter = (v) => v != null) {
   return { name, lens, filter, spectrum: () => ({ name, hash: strongHash(name) }) };
 }
 
-export default { PRIMITIVES, speaksLight, refract, connect, entangle, node };
+export default { PRIMITIVES, speaksLight, refract, connect, crystal, entangle, node };

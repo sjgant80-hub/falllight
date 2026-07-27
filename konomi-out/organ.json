@@ -1,12 +1,12 @@
 {
-  "id": "falllight",
-  "ring": "R2-gate",
+  "id": ".",
+  "ring": "R4-naming",
   "mesh": "niceassos-mesh",
   "konomified": null,
   "proof": {
     "benchmark": "assessor-v0.7",
     "core": "10/10",
-    "hash": "aabffd0cdff399014437a07862fd42ab"
+    "hash": "095b85c354efca21a20a2b7989ba915c"
   },
   "behaviour": {
     "gate": "witness",

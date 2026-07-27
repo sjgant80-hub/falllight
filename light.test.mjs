@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRIMITIVES, speaksLight, refract, connect, entangle, node } from './light.mjs';
+import { PRIMITIVES, speaksLight, refract, connect, crystal, entangle, node } from './light.mjs';
 
 test('PRIMITIVES map LIGHT to the estate tools that already implement it', () => {
   assert.equal(PRIMITIVES.filter.estate, 'witness');
@@ -60,6 +60,40 @@ test('a composite is itself a LIGHT node — paths compose into the mesh', async
   assert.equal(speaksLight(path).ok, true, 'the composite speaks LIGHT');
   const bigger = connect(path, node('c', (x) => x - 3, (v) => typeof v === 'number'));
   assert.deepEqual(await refract(bigger, 4), { passed: true, value: (4 + 1) * 2 - 3 });
+});
+
+test('crystal fans out in parallel and recombines the facet outputs — constructive interference', async () => {
+  const a = node('a', (x) => x + 1, (v) => typeof v === 'number');
+  const b = node('b', (x) => x * 2, (v) => typeof v === 'number');
+  const c = node('c', (x) => x - 3, (v) => typeof v === 'number');
+  const r = await refract(crystal(a, b, c), 10);
+  assert.equal(r.passed, true);
+  assert.deepEqual(r.value, [11, 20, 7]);   // same photon fanned to every facet; outputs recombined in order
+});
+
+test('crystal is NON-MASKING (destructive): one dark facet cancels the lattice, even when the MAJORITY pass', async () => {
+  const pass1 = node('p1', (x) => x, (v) => typeof v === 'number');
+  const pass2 = node('p2', (x) => x, (v) => typeof v === 'number');
+  const dark = node('dark', (x) => x, () => false);      // always absorbs
+  const r = await refract(crystal(pass1, dark, pass2), 5); // 2 of 3 facets pass...
+  assert.equal(r.passed, false, 'a majority-passes crystal is still absorbed — one dark facet cancels the whole');
+  assert.equal(r.absorbed, true);
+});
+
+test('a crystal is itself a LIGHT node — crystals and beams compose into lattices', async () => {
+  const a = node('a', (x) => x + 1, (v) => typeof v === 'number');
+  const b = node('b', (x) => x * 2, (v) => typeof v === 'number');
+  const cr = crystal(a, b);
+  assert.equal(speaksLight(cr).ok, true, 'the crystal speaks LIGHT');
+  const merge = node('sum', (arr) => arr.reduce((s, v) => s + v, 0), (v) => typeof v === 'number');
+  const lattice = connect(cr, merge);                     // fan out through the crystal, then recombine
+  assert.deepEqual(await refract(lattice, 4), { passed: true, value: (4 + 1) + (4 * 2) }); // 5 + 8 = 13
+});
+
+test('crystal facets run concurrently and async facets recombine in order', async () => {
+  const slow = node('slow', async (x) => { await Promise.resolve(); return x * 10; }, (v) => typeof v === 'number');
+  const fast = node('fast', (x) => x + 1, (v) => typeof v === 'number');
+  assert.deepEqual((await refract(crystal(slow, fast), 2)).value, [20, 3]);
 });
 
 test('entangle: content-addressed binding — same nodes same hash, non-separable', () => {
