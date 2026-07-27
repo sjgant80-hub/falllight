@@ -1,0 +1,59 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { PRIMITIVES, speaksLight, refract, connect, entangle, node } from './light.mjs';
+
+test('PRIMITIVES map LIGHT to the estate tools that already implement it', () => {
+  assert.equal(PRIMITIVES.filter.estate, 'witness');
+  assert.equal(PRIMITIVES.spectrum.estate, 'foldsig');
+  assert.equal(PRIMITIVES.hologram.estate, 'fallkard');
+  assert.equal(PRIMITIVES.crystal.estate, 'konomesh');
+  assert.match(PRIMITIVES.absorb.estate, /back to the pan/);
+});
+
+test('speaksLight: a node needs lens, filter, spectrum — reports the gap, never throws', () => {
+  assert.equal(speaksLight(node('x', (v) => v)).ok, true);
+  assert.deepEqual(speaksLight({ lens: () => 0, filter: () => true }).missing, ['spectrum']);
+  assert.equal(speaksLight(null).ok, false);
+  assert.doesNotThrow(() => speaksLight(42));
+});
+
+test('refract: a passing photon propagates; a filtered one is absorbed; a throwing lens is absorbed', () => {
+  const dbl = node('double', (x) => x * 2, (v) => typeof v === 'number');
+  assert.deepEqual(refract(dbl, 5), { passed: true, value: 10 });
+  const wall = node('wall', (x) => x, () => false);
+  assert.equal(refract(wall, 5).passed, false);
+  assert.equal(refract(wall, 5).absorbed, true);
+  const boom = node('boom', () => { throw new Error('nope'); });
+  assert.equal(refract(boom, 5).absorbed, true);
+  assert.equal(refract({ not: 'a node' }, 5).absorbed, true);
+});
+
+test('connect NON-MASKING: a runaway node mid-path absorbs the whole beam, even if downstream would pass', () => {
+  const a = node('double', (x) => x * 2, (v) => typeof v === 'number');
+  const runaway = node('reject', (x) => x, () => false);          // always absorbs
+  const down = node('add1', (x) => x + 1, (v) => typeof v === 'number'); // would pass
+  // clean path propagates:
+  assert.deepEqual(refract(connect(a, down), 5), { passed: true, value: 11 });
+  // insert the runaway between them → the whole beam is absorbed (down cannot mask it):
+  const r = refract(connect(a, runaway, down), 5);
+  assert.equal(r.passed, false);
+  assert.equal(r.absorbed, true);
+});
+
+test('a composite is itself a LIGHT node — paths compose into the mesh', () => {
+  const a = node('a', (x) => x + 1, (v) => typeof v === 'number');
+  const b = node('b', (x) => x * 2, (v) => typeof v === 'number');
+  const path = connect(a, b);
+  assert.equal(speaksLight(path).ok, true, 'the composite speaks LIGHT');
+  const bigger = connect(path, node('c', (x) => x - 3, (v) => typeof v === 'number'));
+  assert.deepEqual(refract(bigger, 4), { passed: true, value: (4 + 1) * 2 - 3 });
+});
+
+test('entangle: content-addressed binding — same nodes same hash, non-separable', () => {
+  const a = node('alpha', (x) => x), b = node('beta', (x) => x);
+  assert.equal(entangle(a, b).hash, entangle(a, b).hash);
+  assert.notEqual(entangle(a, b).hash, entangle(b, a).hash, 'order is part of the bound state');
+  assert.equal(entangle(a, b).bound, 2);
+  assert.match(entangle(a, b).hash, /^[0-9a-f]{32}$/);
+  assert.doesNotThrow(() => entangle(null, 5, {}));
+});

@@ -1,0 +1,10 @@
+{
+  "name": "falllight",
+  "version": "0.1.0",
+  "type": "module",
+  "main": "light.mjs",
+  "scripts": {
+    "test": "node --test light.test.mjs"
+  },
+  "license": "MIT"
+}
