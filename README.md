@@ -50,6 +50,22 @@ entangle(a, b)          // → { bound:2, hash } — content-addressed, non-sepa
 **Composition is non-masking** (destructive interference): a runaway node can never be carried by a
 downstream stable one — the same law `witness`/`konomify`/`foldsig` enforce, now the rule of the mesh.
 
+**Async-aware.** A lens or filter may return a promise — real mesh operations sign, encrypt, spawn, fetch.
+`refract` awaits either way and absorbs a rejection instead of throwing, so async and sync nodes compose in
+the same beam.
+
+## Beams (`examples/`)
+
+Real paths across live estate tools (require the sibling repos):
+
+- **`first-beam.mjs`** — `foldsig.validate → foldsig.hash → fallhardened.seal`. A valid recipe comes out
+  sealed + content-addressed; a runaway is absorbed at the first node.
+- **`certify-beam.mjs`** — the grown one, five nodes:
+  `foldsig.validate → foldsig.hash → fallhardened.seal → fallineage.sign → konomium.encrypt`. A valid build
+  flows all the way through and comes out **validated, named, provenance-signed (Ed25519) and encrypted
+  (AES-GCM)** — one certificate, which then decrypts back to prove the round-trip. The runaway is absorbed
+  at the gate — never signed, never encrypted. Five estate repos, one beam, real crypto.
+
 ## Verify
 `npm test` — 6 tests, incl. the keystone: a runaway node mid-path absorbs the whole beam.
 

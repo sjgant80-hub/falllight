@@ -17,42 +17,49 @@ test('speaksLight: a node needs lens, filter, spectrum — reports the gap, neve
   assert.doesNotThrow(() => speaksLight(42));
 });
 
-test('refract: a passing photon propagates; a filtered one is absorbed; a throwing lens is absorbed', () => {
+test('refract: a passing photon propagates; a filtered one is absorbed; a throwing lens is absorbed', async () => {
   const dbl = node('double', (x) => x * 2, (v) => typeof v === 'number');
-  assert.deepEqual(refract(dbl, 5), { passed: true, value: 10 });
+  assert.deepEqual(await refract(dbl, 5), { passed: true, value: 10 });
   const wall = node('wall', (x) => x, () => false);
-  assert.equal(refract(wall, 5).passed, false);
-  assert.equal(refract(wall, 5).absorbed, true);
+  assert.equal((await refract(wall, 5)).passed, false);
+  assert.equal((await refract(wall, 5)).absorbed, true);
   const boom = node('boom', () => { throw new Error('nope'); });
-  assert.equal(refract(boom, 5).absorbed, true);
-  assert.equal(refract({ not: 'a node' }, 5).absorbed, true);
+  assert.equal((await refract(boom, 5)).absorbed, true);
+  assert.equal((await refract({ not: 'a node' }, 5)).absorbed, true);
 });
 
-test('connect NON-MASKING: a runaway node mid-path absorbs the whole beam, even if downstream would pass', () => {
+test('refract is async-aware — async lens + async filter work, an async rejection is absorbed', async () => {
+  const slow = node('slow-double', async (x) => { await Promise.resolve(); return x * 2; }, async (v) => typeof v === 'number');
+  assert.deepEqual(await refract(slow, 5), { passed: true, value: 10 });
+  const rejects = node('rejects', async () => { throw new Error('async-boom'); });
+  assert.equal((await refract(rejects, 1)).absorbed, true);   // rejection absorbed, never thrown
+});
+
+test('connect NON-MASKING: a runaway node mid-path absorbs the whole beam, even if downstream would pass', async () => {
   const a = node('double', (x) => x * 2, (v) => typeof v === 'number');
   const runaway = node('reject', (x) => x, () => false);          // always absorbs
   const down = node('add1', (x) => x + 1, (v) => typeof v === 'number'); // would pass
   // clean path propagates:
-  assert.deepEqual(refract(connect(a, down), 5), { passed: true, value: 11 });
+  assert.deepEqual(await refract(connect(a, down), 5), { passed: true, value: 11 });
   // insert the runaway between them → the whole beam is absorbed (down cannot mask it):
-  const r = refract(connect(a, runaway, down), 5);
+  const r = await refract(connect(a, runaway, down), 5);
   assert.equal(r.passed, false);
   assert.equal(r.absorbed, true);
 });
 
-test('refract carries the lens error through every throw shape (Error, object, string)', () => {
-  assert.match(refract(node('e', () => { throw new Error('boom-e'); }), 1).reason, /boom-e/);
-  assert.match(refract(node('o', () => { throw { message: 'custommsg' }; }), 1).reason, /custommsg/); // not [object Object]
-  assert.match(refract(node('s', () => { throw 'rawstr'; }), 1).reason, /rawstr/);                    // not undefined
+test('refract carries the lens error through every throw shape (Error, object, string)', async () => {
+  assert.match((await refract(node('e', () => { throw new Error('boom-e'); }), 1)).reason, /boom-e/);
+  assert.match((await refract(node('o', () => { throw { message: 'custommsg' }; }), 1)).reason, /custommsg/); // not [object Object]
+  assert.match((await refract(node('s', () => { throw 'rawstr'; }), 1)).reason, /rawstr/);                    // not undefined
 });
 
-test('a composite is itself a LIGHT node — paths compose into the mesh', () => {
+test('a composite is itself a LIGHT node — paths compose into the mesh', async () => {
   const a = node('a', (x) => x + 1, (v) => typeof v === 'number');
   const b = node('b', (x) => x * 2, (v) => typeof v === 'number');
   const path = connect(a, b);
   assert.equal(speaksLight(path).ok, true, 'the composite speaks LIGHT');
   const bigger = connect(path, node('c', (x) => x - 3, (v) => typeof v === 'number'));
-  assert.deepEqual(refract(bigger, 4), { passed: true, value: (4 + 1) * 2 - 3 });
+  assert.deepEqual(await refract(bigger, 4), { passed: true, value: (4 + 1) * 2 - 3 });
 });
 
 test('entangle: content-addressed binding — same nodes same hash, non-separable', () => {

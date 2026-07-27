@@ -44,14 +44,16 @@ export function speaksLight(node) {
 }
 
 // Run one photon through one node: transform (lens), then gate (filter). A value that passes propagates
-// (the beam continues); one that fails — or a lens that throws — is ABSORBED (the side effect). Never throws.
-export function refract(node, input) {
+// (the beam continues); one that fails — or a lens that throws/rejects — is ABSORBED (the side effect).
+// ASYNC-AWARE: a lens or filter may return a promise (real mesh ops sign, encrypt, spawn, fetch). Awaited
+// either way; a rejection is absorbed, not thrown. Always returns a promise. Never throws.
+export async function refract(node, input) {
   const spoken = speaksLight(node);
   if (!spoken.ok) return { passed: false, absorbed: true, reason: `node does not speak LIGHT (missing ${spoken.missing.join(', ')})` };
   let out;
-  try { out = node.lens(input); } catch (e) { return { passed: false, absorbed: true, reason: `lens threw: ${String(e && e.message || e).slice(0, 80)}` }; }
+  try { out = await node.lens(input); } catch (e) { return { passed: false, absorbed: true, reason: `lens threw: ${String(e && e.message || e).slice(0, 80)}` }; }
   let ok;
-  try { ok = node.filter(out) === true; } catch { ok = false; }
+  try { ok = (await node.filter(out)) === true; } catch { ok = false; }
   return ok ? { passed: true, value: out } : { passed: false, absorbed: true, value: out, reason: 'filtered — absorbed' };
 }
 
@@ -62,10 +64,10 @@ export function refract(node, input) {
 export function connect(...nodes) {
   const path = nodes.filter(Boolean);
   return {
-    lens(input) {
+    async lens(input) {
       let v = input;
       for (const n of path) {
-        const r = refract(n, v);
+        const r = await refract(n, v);
         if (!r.passed) return ABSORBED;   // one runaway absorbs the whole beam
         v = r.value;
       }
