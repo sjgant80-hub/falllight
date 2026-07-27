@@ -40,6 +40,12 @@ test('connect NON-MASKING: a runaway node mid-path absorbs the whole beam, even 
   assert.equal(r.absorbed, true);
 });
 
+test('refract carries the lens error through every throw shape (Error, object, string)', () => {
+  assert.match(refract(node('e', () => { throw new Error('boom-e'); }), 1).reason, /boom-e/);
+  assert.match(refract(node('o', () => { throw { message: 'custommsg' }; }), 1).reason, /custommsg/); // not [object Object]
+  assert.match(refract(node('s', () => { throw 'rawstr'; }), 1).reason, /rawstr/);                    // not undefined
+});
+
 test('a composite is itself a LIGHT node — paths compose into the mesh', () => {
   const a = node('a', (x) => x + 1, (v) => typeof v === 'number');
   const b = node('b', (x) => x * 2, (v) => typeof v === 'number');
@@ -55,5 +61,6 @@ test('entangle: content-addressed binding — same nodes same hash, non-separabl
   assert.notEqual(entangle(a, b).hash, entangle(b, a).hash, 'order is part of the bound state');
   assert.equal(entangle(a, b).bound, 2);
   assert.match(entangle(a, b).hash, /^[0-9a-f]{32}$/);
+  assert.equal(entangle(node('alpha', (x) => x), node('beta', (x) => x)).hash, '733ae4c7af9a44361d7e091d2b7edc4d'); // golden — pins the hash algorithm
   assert.doesNotThrow(() => entangle(null, 5, {}));
 });
