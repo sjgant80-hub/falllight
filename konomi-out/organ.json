@@ -1,0 +1,18 @@
+{
+  "id": "falllight",
+  "ring": "R2-gate",
+  "mesh": "niceassos-mesh",
+  "konomified": null,
+  "proof": {
+    "benchmark": "assessor-v0.7",
+    "core": "10/10",
+    "hash": "088898bc6576b0f3365ebffe842a813c"
+  },
+  "behaviour": {
+    "gate": "witness",
+    "clean": true,
+    "score": 1,
+    "source": "light.mjs",
+    "skipped": false
+  }
+}
