@@ -6,7 +6,7 @@
   "proof": {
     "benchmark": "assessor-v0.7",
     "core": "10/10",
-    "hash": "095b85c354efca21a20a2b7989ba915c"
+    "hash": "e2c6f68947f4ca1323d10384ceb91a27"
   },
   "behaviour": {
     "gate": "witness",

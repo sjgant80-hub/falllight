@@ -65,30 +65,53 @@ majority is not a pass.
 `refract` awaits either way and absorbs a rejection instead of throwing, so async and sync nodes compose in
 the same beam.
 
-## Beams (`examples/`)
+## The node palette (`examples/nodes.mjs`)
 
-Real paths across live estate tools (require the sibling repos):
+`light.mjs` is the protocol; **`nodes.mjs` is the library** — one thin, honest LIGHT adapter per estate
+tool, so a new beam is `connect(...)` / `crystal(...)` of named imports instead of a hand-written adapter
+each time. Every node carries a **real** filter (a valid signature, a live attractor, a complete routing, an
+admitted repo), never a vacuous `v != null`:
 
-- **`first-beam.mjs`** — `foldsig.validate → foldsig.hash → fallhardened.seal`. A valid recipe comes out
-  sealed + content-addressed; a runaway is absorbed at the first node.
-- **`certify-beam.mjs`** — the grown one, five nodes:
-  `foldsig.validate → foldsig.hash → fallhardened.seal → fallineage.sign → konomium.encrypt`. A valid build
-  flows all the way through and comes out **validated, named, provenance-signed (Ed25519) and encrypted
-  (AES-GCM)** — one certificate, which then decrypts back to prove the round-trip. The runaway is absorbed
-  at the gate — never signed, never encrypted. Five estate repos, one beam, real crypto.
-- **`crystal-beam.mjs`** — the beam **branches** into a lattice: one build checked from three independent
-  angles at once — `crystal(shape ∥ roundtrip ∥ stability) → certify`. It certifies only when all three
-  agree. The keystone: a runaway build that is well-formed *and* round-trips (2 of 3 lenses pass) is still
-  absorbed — one dark lens cancels the whole lattice. The mesh routes, and stays non-masking while it does.
-- **`rail-beam.mjs`** — the estate metabolises **itself**. This beam carries a *repo path off disk*, not a
-  hand-built photon: `assess → witness → certify`, where the two nodes are konomify's own guts — acg-assessor
-  + proof-of-play (structure) and the witness mutation gate (behaviour). A real repo (`foldsig`) flows the
-  whole rail and comes out grafted to the mesh with a core score and a mutation score; a manufactured
-  *test-theatre* repo (green tests that assert nothing) is absorbed at the witness gut and never reaches the
-  mesh. The digestive tract *is* a beam — the estate running itself through LIGHT.
+| import | tool | the gate it is |
+| --- | --- | --- |
+| `foldShape` `foldRoundtrip` `foldStability` `foldValidate` | **foldsig** | shape · determinism · liveness (κ, `forge > 0`) · the whole gate |
+| `address` | **foldsig** | content-addresses to a 32-hex true name |
+| `seal` | **fallhardened** | a receipt carrying confidence κ |
+| `signer(id)` | **fallineage** | Ed25519 provenance — absorbs a forged record |
+| `encryptor(key)` | **konomium-vault** | AES-GCM at rest — absorbs a non-encrypting output |
+| `liveness` | **attractor** | passes a live regime, absorbs a flatline / runaway |
+| `router(lanes)` | **fallherd** | passes a complete routing, absorbs an orphaned one |
+| `guts()` | **konomify** | the two gut nodes (structure + baseline-aware behaviour) |
+
+Verified in `nodes.test.mjs` (10 tests): every node speaks LIGHT and every filter *bites* — passes the valid
+case, absorbs each real failure mode.
+
+## Beams & lattices (`examples/`)
+
+Real paths across live estate tools, now composed **from the palette** (require the sibling repos):
+
+- **`first-beam.mjs`** — the minimal path, three nodes: `foldValidate → address → seal`. A valid recipe comes
+  out sealed + content-addressed; a runaway is absorbed at the first node.
+- **`certify-beam.mjs`** — five nodes: `foldValidate → address → seal → signer → encryptor`. A valid build
+  comes out **validated, named, provenance-signed (Ed25519) and encrypted (AES-GCM)** — one certificate,
+  which then decrypts back. The runaway is absorbed at node 1, never signed, never encrypted.
+- **`crystal-beam.mjs`** — the beam **branches** into a lattice: `crystal(foldShape ∥ foldRoundtrip ∥
+  foldStability) → certify`. Certifies only when all three agree; a runaway that is well-formed *and* round-
+  trips (2 of 3 pass) is still absorbed — one dark lens cancels the lattice. A majority is not a pass.
+- **`rail-beam.mjs`** — the estate metabolises **itself**. This beam carries a *repo path off disk*:
+  `assess → witness → certify` (konomify's guts as nodes). A real repo flows to a mesh graft; a manufactured
+  *test-theatre* repo is absorbed at the witness gut. The digestive tract *is* a beam.
+- **`mesh-beam.mjs`** — the whole palette in one place: a certify lattice with real crypto, the **liveness**
+  gate (attractor sorting live / flatline / escaped), and the **router** (fallherd spreading builds across
+  mesh lanes). Every node a named import — the estate composes.
+- **`estate-rail.mjs`** — the finale. **fallherd routes** a gold sample of real estate repos across mesh
+  lanes, and each lane runs the rail (baseline-aware). The crown jewels flow the rail; a hollow repo is sent
+  back to the pan. *(This sweep caught real test-theatre in `fallhardened` — an unpinned `strongHash` — which
+  is now fixed. The gate earns its place by finding things.)*
 
 ## Verify
 `npm test` — 12 tests, incl. two keystones: a runaway node mid-*path* absorbs the whole beam (`connect`),
-and a dark facet in a *lattice* cancels it even when the majority pass (`crystal`).
+and a dark facet in a *lattice* cancels it even when the majority pass (`crystal`). Palette:
+`node --test examples/nodes.test.mjs` (10 tests).
 
 Zero dependencies. Deterministic. Never throws. MIT.

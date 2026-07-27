@@ -1,51 +1,26 @@
 // ════════════════════════════════════════════════════════════════
-// The grown beam — a build-certification pipeline across FIVE estate nodes.
+// The build-certification beam — now composed from the PALETTE (examples/nodes.mjs), not inlined.
 //
-//   foldsig.validate → foldsig.hash → fallhardened.seal → fallineage.sign → konomium.encrypt
-//   (filter)           (lens)         (lens)              (async lens+     (async lens)
-//                                                          verify filter)
+//   foldValidate → address → seal → signer(id) → encryptor(key)
+//   (foldsig)      (foldsig)  (hardened) (fallineage)  (konomium-vault)
 //
-// A valid fold-signature flows all the way through and comes out as a certificate that is: validated,
-// content-addressed (its true name), sealed with its confidence, PROVENANCE-SIGNED (Ed25519), and
-// ENCRYPTED at rest (AES-GCM). A runaway signature is ABSORBED at node 1 — it never gets a name, a
-// signature, or a ciphertext (non-masking). Then we decrypt the certificate to prove the round-trip.
+// A valid fold-signature flows all the way through and comes out validated, content-addressed (its true
+// name), sealed with its confidence κ, PROVENANCE-SIGNED (Ed25519) and ENCRYPTED at rest (AES-GCM) — one
+// certificate, which then decrypts back to prove the round-trip. A runaway signature is ABSORBED at node 1
+// (non-masking) — it never gets a name, a signature, or a ciphertext. Same five estate tools as before, but
+// each is now a named import from the palette: `connect(...)` instead of hand-written adapters.
 //
-// Real crypto, real estate tools, one LIGHT beam. Requires siblings: ../foldsig ../fallhardened
-// ../fallineage ../konomium-vault.  Run:  node examples/certify-beam.mjs
+// Run:  node examples/certify-beam.mjs
 // ════════════════════════════════════════════════════════════════
 
-import { node, connect, refract } from '../light.mjs';
-import * as F from '../../foldsig/foldsig.mjs';
-import { clamp01 } from '../../fallhardened/hardened.mjs';
-import { generateIdentity, mint, verifyRecord } from '../../fallineage/lineage.mjs';
-import { deriveKey, encrypt, decrypt, randomBytes } from '../../konomium-vault/vault.mjs';
+import { connect, refract } from '../light.mjs';
+import { foldValidate, address, seal, signer, encryptor,
+  generateIdentity, deriveKey, decrypt, randomBytes, F } from './nodes.mjs';
 
-const identity = await generateIdentity();                 // the mesh's signing identity (Ed25519)
-const key = await deriveKey('demo-master-seed', randomBytes(16));  // an at-rest key (AES-GCM)
+const identity = await generateIdentity();                          // Ed25519 signing identity
+const key = await deriveKey('demo-master-seed', randomBytes(16));   // AES-GCM at-rest key
 
-// ── five real tools, each a LIGHT node ──
-const validate = node('foldsig.validate',
-  (sig) => ({ sig, report: F.validate(sig) }),
-  (x) => x.report.valid === true);                         // absorb anything invalid or runaway
-
-const address = node('foldsig.hash',
-  (x) => ({ ...x, name: F.hash(x.sig) }),
-  (x) => /^[0-9a-f]{32}$/.test(x.name));
-
-const seal = node('fallhardened.seal',
-  (x) => ({ ...x, receipt: `◊ ${x.name} · κ:${clamp01(x.report.witness.ratio).toFixed(3)}` }),
-  (x) => !!x.receipt);
-
-const sign = node('fallineage.sign',
-  async (x) => ({ ...x, record: await mint(x.receipt, identity) }),   // Ed25519 provenance record
-  async (x) => { try { return (await verifyRecord(x.record)).valid === true; } catch { return false; } });
-
-const encryptN = node('konomium.encrypt',
-  async (x) => ({ name: x.name, record: x.record, sealed: await encrypt(key, x.receipt) }),  // AES-GCM at rest
-  (x) => !!(x.sealed && x.sealed.ct));
-
-// ── the beam ──
-const beam = connect(validate, address, seal, sign, encryptN);
+const beam = connect(foldValidate, address, seal, signer(identity), encryptor(key));
 
 const valid = { seed: 'fold-0', spine: F.SPINE.slice(),
   folds: [{ axis: 2, angleK: 0, depth: 3 }, { axis: 17, angleK: 0, depth: 6 }] };
@@ -55,7 +30,7 @@ const runaway = { seed: 'fold-0', spine: F.SPINE.slice(),
 const good = await refract(beam, valid);
 const bad = await refract(beam, runaway);
 
-console.log('BEAM (5 nodes): validate → hash → seal → sign → encrypt');
+console.log('CERTIFY BEAM (5 palette nodes): foldValidate → address → seal → sign → encrypt');
 console.log('  path spectrum (entangled):', beam.spectrum().hash, `· ${beam.spectrum().bound} nodes bound`);
 console.log('');
 
@@ -73,5 +48,5 @@ if (good.passed) {
 console.log('  runaway build →', bad.passed ? 'passed (WRONG)' : 'ABSORBED at node 1 — never signed, never encrypted');
 console.log('');
 console.log(good.passed && !bad.passed
-  ? '✓ the beam grew: a real build flowed through FIVE estate tools and came out validated, named,\n  sealed, provenance-signed and encrypted — one certificate. The runaway was absorbed at the gate.'
+  ? '✓ five estate tools, one beam, from the palette — a build came out validated, named, sealed,\n  provenance-signed and encrypted. The runaway was absorbed at the gate.'
   : '✗ unexpected');
