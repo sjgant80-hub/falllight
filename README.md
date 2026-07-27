@@ -80,6 +80,12 @@ Real paths across live estate tools (require the sibling repos):
   angles at once — `crystal(shape ∥ roundtrip ∥ stability) → certify`. It certifies only when all three
   agree. The keystone: a runaway build that is well-formed *and* round-trips (2 of 3 lenses pass) is still
   absorbed — one dark lens cancels the whole lattice. The mesh routes, and stays non-masking while it does.
+- **`rail-beam.mjs`** — the estate metabolises **itself**. This beam carries a *repo path off disk*, not a
+  hand-built photon: `assess → witness → certify`, where the two nodes are konomify's own guts — acg-assessor
+  + proof-of-play (structure) and the witness mutation gate (behaviour). A real repo (`foldsig`) flows the
+  whole rail and comes out grafted to the mesh with a core score and a mutation score; a manufactured
+  *test-theatre* repo (green tests that assert nothing) is absorbed at the witness gut and never reaches the
+  mesh. The digestive tract *is* a beam — the estate running itself through LIGHT.
 
 ## Verify
 `npm test` — 12 tests, incl. two keystones: a runaway node mid-*path* absorbs the whole beam (`connect`),
