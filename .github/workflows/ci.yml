@@ -8,4 +8,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: put the sibling repos beside this one, each at its pinned commit (SIBLINGS.json)
+        run: |
+          node -e "
+          const { execFileSync } = require('node:child_process');
+          const s = require('./SIBLINGS.json').siblings;
+          for (const [name, sha] of Object.entries(s)) {
+            const dir = '../' + name;
+            execFileSync('git', ['clone', '-q', 'https://github.com/sjgant80-hub/' + name + '.git', dir], { stdio: 'inherit' });
+            execFileSync('git', ['-C', dir, 'checkout', '-q', sha], { stdio: 'inherit' });
+            console.log(name + ' @ ' + sha.slice(0, 7));
+          }"
       - run: npm test

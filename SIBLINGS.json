@@ -1,0 +1,15 @@
+{
+  "why": "examples/nodes.mjs makes real LIGHT nodes out of nine estate repos and imports them as siblings (../../<name>). CI puts each one beside the checkout at the exact commit below, so the example runs on the same bytes every time. Nothing is stubbed or copied into this repo.",
+  "siblings": {
+    "foldsig": "945b682701de53a74e4fedcf891ed9ade1ca152a",
+    "fallhardened": "f77fa2d7075b7eb8e1457011f02c4ee8284b88d1",
+    "fallineage": "c0b07ae0cab706909dbd1a5656a4218ad12a9065",
+    "konomium-vault": "77aac746ef8e8356c03a7e6b18b2646293a795ac",
+    "attractor": "d28432b1697c7814574f6128ec9e66324ba0d9a8",
+    "fallherd": "ad8c4a6b30b6aaf5e04e3e4e8fb7ddb35886a122",
+    "konomify": "c6344a0e3e96cb8b3e7b1caea4e1f641c352e95e",
+    "witness": "6b874a138b81de1e19d8295fd3969792b66c5a12",
+    "proof-of-play": "bf51a2689fff72666672f84f6fd7c2d14694a29b"
+  },
+  "source": "github.com/sjgant80-hub/<name>, all public"
+}
